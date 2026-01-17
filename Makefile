@@ -7,10 +7,23 @@
 #   make native    - Force native ARM64 build
 #   make clean     - Remove build artifacts
 #   make distclean - Remove artifacts and Docker builder
+#
+# Options:
+#   M8C_REPO=owner/repo      - GitHub repository for m8c (default: laamaa/m8c)
+#   M8C_VERSION=tag          - m8c version/tag to build (default: 1.7.10)
+#   LINUX_KERNEL_VERSION=ver - Linux kernel version (default: 4.9.170)
+#
+# Example:
+#   make M8C_REPO=sigma/m8c M8C_VERSION=1.8.0
 
 IMAGE_NAME := m8c-knulli
 BUILDER_NAME := m8c-builder
 OUTPUT_DIR := output
+
+# Build configuration
+M8C_REPO ?= laamaa/m8c
+M8C_VERSION ?= 1.7.10
+LINUX_KERNEL_VERSION ?= 4.9.170
 
 # Auto-detect architecture
 UNAME_M := $(shell uname -m)
@@ -36,10 +49,14 @@ PLATFORM ?= $(DEFAULT_PLATFORM)
 # Default target
 build: ensure-builder
 	@echo "Building Docker image (BUILD_MODE=$(BUILD_MODE), PLATFORM=$(PLATFORM))..."
+	@echo "m8c source: $(M8C_REPO) @ v$(M8C_VERSION)"
 	docker buildx build \
 		--builder $(BUILDER_NAME) \
 		--platform $(PLATFORM) \
 		--build-arg BUILD_MODE=$(BUILD_MODE) \
+		--build-arg M8C_REPO=$(M8C_REPO) \
+		--build-arg M8C_VERSION=$(M8C_VERSION) \
+		--build-arg LINUX_KERNEL_VERSION=$(LINUX_KERNEL_VERSION) \
 		--load \
 		-t $(IMAGE_NAME) \
 		.
