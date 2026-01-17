@@ -44,7 +44,7 @@ setup_toolchain() {
 build_m8c() {
     echo "Building m8c..."
     cd /build/m8c
-    make CC=$M8C_CC VERBOSE=1
+    make CC=$M8C_CC SDL_VERSION=2 VERBOSE=1
     if [ $? -ne 0 ]; then
         echo "m8c build failed"
         exit 1
