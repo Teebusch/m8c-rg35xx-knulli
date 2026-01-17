@@ -1,21 +1,26 @@
 #!/bin/bash
+#
+# Build orchestration script for m8c-rg35xx-knulli
+# Automatically detects host architecture and selects appropriate build mode
 
-ARCH=$(uname -m)
+set -e
+
 IMAGE_NAME="m8c-knulli"
+ARCH=$(uname -m)
 
-# Detect architecture and set appropriate Dockerfile and build script
-select_files() {
+# =============================================================================
+# Detect architecture and set build configuration
+# =============================================================================
+configure_build() {
     case $ARCH in
     x86_64)
-        echo "Building for x86_64 architecture..."
-        DOCKERFILE="Dockerfile.x86_64"
-        BUILD_SCRIPT="build_script.x86_64.sh"
+        echo "Detected x86_64 host - using cross-compilation mode"
+        BUILD_MODE="cross"
         PLATFORM="linux/amd64"
         ;;
     arm64 | aarch64)
-        echo "Building for ARM64 architecture..."
-        DOCKERFILE="Dockerfile.arm64"
-        BUILD_SCRIPT="build_script.arm64.sh"
+        echo "Detected ARM64 host - using native compilation mode"
+        BUILD_MODE="native"
         PLATFORM="linux/arm64/v8"
         ;;
     *)
@@ -25,26 +30,26 @@ select_files() {
     esac
 }
 
-# Ensure buildx is available and set up
-setup_buildx() {
-    echo "Setting up Docker buildx..."
-
-    # Create a new builder instance if it doesn't exist
+# =============================================================================
+# Ensure buildx builder exists
+# =============================================================================
+ensure_builder() {
     if ! docker buildx inspect m8c-builder >/dev/null 2>&1; then
+        echo "Creating Docker buildx builder..."
         docker buildx create --name m8c-builder --driver docker-container --bootstrap
     fi
-
-    # Use the builder
-    docker buildx use m8c-builder
 }
 
+# =============================================================================
 # Build the Docker image
+# =============================================================================
 build_image() {
-    echo "Building Docker image for platform $PLATFORM..."
+    echo "Building Docker image (BUILD_MODE=$BUILD_MODE, PLATFORM=$PLATFORM)..."
     docker buildx build \
+        --builder m8c-builder \
         --platform $PLATFORM \
+        --build-arg BUILD_MODE=$BUILD_MODE \
         --load \
-        -f $DOCKERFILE \
         -t $IMAGE_NAME \
         .
 
@@ -54,16 +59,22 @@ build_image() {
     fi
 }
 
+# =============================================================================
 # Run the container
+# =============================================================================
 run_container() {
     echo "Running container..."
     mkdir -p output
     docker run --platform $PLATFORM -v $(pwd)/output:/build/compiled $IMAGE_NAME
 }
 
+# =============================================================================
 # Main execution
+# =============================================================================
 echo "Starting build process..."
-select_files
-setup_buildx
+configure_build
+ensure_builder
 build_image
 run_container
+
+echo "Build complete! Output files are in ./output/"
