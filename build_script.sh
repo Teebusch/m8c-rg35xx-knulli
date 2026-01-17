@@ -97,30 +97,10 @@ collect_artifacts() {
 }
 
 # =============================================================================
-# Generate launcher script
+# Copy launcher script
 # =============================================================================
-generate_launcher() {
-    sed "s/\$LINUX_KERNEL_VERSION/$LINUX_KERNEL_VERSION/" <<'EOF' >/build/compiled/m8c.sh
-#!/bin/sh
-
-export HOME=$(dirname $(realpath $0))/m8c
-cd $HOME
-
-# Ensure m8c is executable
-chmod +x ./m8c
-
-cp *.ko /lib/modules/$LINUX_KERNEL_VERSION
-depmod
-modprobe -a cdc-acm snd-hwdep snd-usbmidi-lib snd-usb-audio
-
-pw-loopback -C alsa_input.usb-DirtyWave_M8_14900360-02.analog-stereo -P alsa_output._sys_devices_platform_soc_soc_03000000_codec_mach_sound_card0.stereo-fallback &
-
-SDL_GAMECONTROLLERCONFIG="19000000010000000100000000010000,Deeplay-keys,a:b3,b:b4,x:b6,y:b5,leftshoulder:b7,rightshoulder:b8,lefttrigger:b13,righttrigger:b14,guide:b11,start:b10,back:b9,dpup:h0.1,dpleft:h0.8,dpright:h0.2,dpdown:h0.4,volumedown:b1,volumeup:b2,leftx:a0,lefty:a1,leftstick:b12,rightx:a2,righty:a3,rightstick:b15,platform:Linux," ./m8c
-
-kill $(jobs -p)
-EOF
-
-    chmod +x /build/compiled/m8c.sh
+copy_launcher() {
+    cp /build/m8c.sh /build/compiled/m8c.sh
 }
 
 # =============================================================================
@@ -193,7 +173,7 @@ setup_toolchain
 build_m8c
 build_kernel_modules
 collect_artifacts
-generate_launcher
+copy_launcher
 check_build_output
 
 echo "Build and check process complete. All compiled files are in /build/compiled/m8c"

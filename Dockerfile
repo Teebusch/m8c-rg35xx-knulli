@@ -124,8 +124,10 @@ RUN wget -O m8c.tar.gz https://github.com/${M8C_REPO}/archive/${M8C_VERSION}.tar
 # Ensure the output directory exists
 RUN mkdir -p /build/compiled/m8c
 
-# Copy the unified build script
+# Copy build script and launcher
 COPY build_script.sh /build/build_script.sh
-RUN chmod +x /build/build_script.sh && dos2unix /build/build_script.sh
+COPY m8c.sh /build/m8c.sh
+RUN chmod +x /build/build_script.sh /build/m8c.sh && \
+    dos2unix /build/build_script.sh /build/m8c.sh
 
 CMD ["/bin/bash", "/build/build_script.sh"]
