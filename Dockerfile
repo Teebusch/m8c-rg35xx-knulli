@@ -102,24 +102,24 @@ ENV BUILD_MODE=native
 # =============================================================================
 FROM ${BUILD_MODE} AS final
 
-# Re-declare ARGs after FROM (they don't persist across stages)
-ARG M8C_REPO
-ARG M8C_VERSION
-
-# Download and extract Linux kernel
+# Download and extract Linux kernel (uses LINUX_KERNEL_VERSION from ENV, set in base)
 RUN wget https://cdn.kernel.org/pub/linux/kernel/v4.x/linux-${LINUX_KERNEL_VERSION}.tar.gz && \
     tar -xzf linux-${LINUX_KERNEL_VERSION}.tar.gz && \
     rm linux-${LINUX_KERNEL_VERSION}.tar.gz
+
+# Download Knulli Linux config file
+RUN wget -O linux-sunxi64-legacy.config \
+    https://raw.githubusercontent.com/knulli-cfw/distribution/knulli-main/board/batocera/allwinner/h700/linux-sunxi64-legacy.config
+
+# Declare M8C args after kernel download to preserve cache when only M8C_* changes
+ARG M8C_REPO
+ARG M8C_VERSION
 
 # Download m8c source (works with tags, branches, or commit hashes)
 RUN wget -O m8c.tar.gz https://github.com/${M8C_REPO}/archive/${M8C_VERSION}.tar.gz \
     && tar -xzf m8c.tar.gz \
     && mv m8c-* m8c \
     && rm m8c.tar.gz
-
-# Download Knulli Linux config file
-RUN wget -O linux-sunxi64-legacy.config \
-    https://raw.githubusercontent.com/knulli-cfw/distribution/knulli-main/board/batocera/allwinner/h700/linux-sunxi64-legacy.config
 
 # Ensure the output directory exists
 RUN mkdir -p /build/compiled/m8c
