@@ -111,11 +111,11 @@ RUN wget https://cdn.kernel.org/pub/linux/kernel/v4.x/linux-${LINUX_KERNEL_VERSI
     tar -xzf linux-${LINUX_KERNEL_VERSION}.tar.gz && \
     rm linux-${LINUX_KERNEL_VERSION}.tar.gz
 
-# Download m8c source (using tarball for consistency across both modes)
-RUN wget https://github.com/${M8C_REPO}/archive/refs/tags/${M8C_VERSION}.tar.gz \
-    && tar -xzf ${M8C_VERSION}.tar.gz \
+# Download m8c source (works with tags, branches, or commit hashes)
+RUN wget -O m8c.tar.gz https://github.com/${M8C_REPO}/archive/${M8C_VERSION}.tar.gz \
+    && tar -xzf m8c.tar.gz \
     && mv m8c-* m8c \
-    && rm ${M8C_VERSION}.tar.gz
+    && rm m8c.tar.gz
 
 # Download Knulli Linux config file
 RUN wget -O linux-sunxi64-legacy.config \
