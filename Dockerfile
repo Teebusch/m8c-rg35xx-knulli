@@ -7,13 +7,13 @@
 #
 # Configurable args:
 #   M8C_REPO:            GitHub repository for m8c (default: laamaa/m8c)
-#   M8C_VERSION:         m8c version/tag to build (default: 1.7.10)
+#   M8C_VERSION:         m8c git ref: tag, branch, or commit (default: v1.7.10)
 #   LINUX_KERNEL_VERSION: Linux kernel version (default: 4.9.170)
 
 ARG BUILD_MODE=cross
 ARG TARGETPLATFORM=linux/amd64
 ARG M8C_REPO=laamaa/m8c
-ARG M8C_VERSION=1.7.10
+ARG M8C_VERSION=v1.7.10
 ARG LINUX_KERNEL_VERSION=4.9.170
 
 # =============================================================================
@@ -112,10 +112,10 @@ RUN wget https://cdn.kernel.org/pub/linux/kernel/v4.x/linux-${LINUX_KERNEL_VERSI
     rm linux-${LINUX_KERNEL_VERSION}.tar.gz
 
 # Download m8c source (using tarball for consistency across both modes)
-RUN wget https://github.com/${M8C_REPO}/archive/refs/tags/v${M8C_VERSION}.tar.gz \
-    && tar -xzf v${M8C_VERSION}.tar.gz \
+RUN wget https://github.com/${M8C_REPO}/archive/refs/tags/${M8C_VERSION}.tar.gz \
+    && tar -xzf ${M8C_VERSION}.tar.gz \
     && mv m8c-* m8c \
-    && rm v${M8C_VERSION}.tar.gz
+    && rm ${M8C_VERSION}.tar.gz
 
 # Download Knulli Linux config file
 RUN wget -O linux-sunxi64-legacy.config \

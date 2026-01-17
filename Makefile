@@ -10,11 +10,11 @@
 #
 # Options:
 #   M8C_REPO=owner/repo      - GitHub repository for m8c (default: laamaa/m8c)
-#   M8C_VERSION=tag          - m8c version/tag to build (default: 1.7.10)
+#   M8C_VERSION=ref          - m8c git ref: tag, branch, or commit (default: v1.7.10)
 #   LINUX_KERNEL_VERSION=ver - Linux kernel version (default: 4.9.170)
 #
 # Example:
-#   make M8C_REPO=sigma/m8c M8C_VERSION=1.8.0
+#   make M8C_REPO=sigma/m8c M8C_VERSION=v1.8.0
 
 IMAGE_NAME := m8c-knulli
 BUILDER_NAME := m8c-builder
@@ -22,7 +22,7 @@ OUTPUT_DIR := output
 
 # Build configuration
 M8C_REPO ?= laamaa/m8c
-M8C_VERSION ?= 1.7.10
+M8C_VERSION ?= v1.7.10
 LINUX_KERNEL_VERSION ?= 4.9.170
 
 # Auto-detect architecture
