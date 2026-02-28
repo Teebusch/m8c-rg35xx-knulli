@@ -62,7 +62,7 @@ build: ensure-builder
 		.
 	@echo "Running container..."
 	@mkdir -p $(OUTPUT_DIR)
-	docker run --platform $(PLATFORM) -v $(PWD)/$(OUTPUT_DIR):/build/compiled $(IMAGE_NAME)
+	docker run --platform $(PLATFORM) -v "$(PWD)/$(OUTPUT_DIR):/build/compiled" $(IMAGE_NAME)
 	@echo "Build complete! Output files are in ./$(OUTPUT_DIR)/"
 
 # Force cross-compilation
